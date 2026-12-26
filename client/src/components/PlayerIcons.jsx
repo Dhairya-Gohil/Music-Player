@@ -9,7 +9,6 @@ export const prevImg = '/previous.png';
 
 const commonStyle = {
   objectFit: 'contain',
-  mixBlendMode: 'multiply',
   display: 'block',
   userSelect: 'none',
   pointerEvents: 'none'

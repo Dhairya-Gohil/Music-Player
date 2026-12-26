@@ -156,8 +156,7 @@ export default function MiniPlayer({
               cursor: 'pointer',
               padding: '4px',
               display: 'flex',
-              alignItems: 'center',
-              mixBlendMode: 'multiply'
+              alignItems: 'center'
             }}
             title="Previous track"
           >
@@ -175,8 +174,7 @@ export default function MiniPlayer({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: 0,
-            mixBlendMode: 'multiply'
+            padding: 0
           }}
           title={isPlaying ? "Pause" : "Play"}
         >
@@ -192,8 +190,7 @@ export default function MiniPlayer({
             cursor: 'pointer',
             padding: '4px',
             display: 'flex',
-            alignItems: 'center',
-            mixBlendMode: 'multiply'
+            alignItems: 'center'
           }}
           title="Next track"
         >

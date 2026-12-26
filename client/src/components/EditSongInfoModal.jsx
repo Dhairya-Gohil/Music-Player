@@ -98,7 +98,7 @@ export default function EditSongInfoModal({ isOpen, onClose, track, onSaveTrack 
       position: 'fixed',
       inset: 0,
       backgroundColor: '#faf8f5',
-      zIndex: 120,
+      zIndex: 2000,
       display: 'flex',
       flexDirection: 'column',
       padding: '24px 20px',

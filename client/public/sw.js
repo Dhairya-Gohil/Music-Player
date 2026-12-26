@@ -1,8 +1,6 @@
-// Service Worker for Progressive Web App (PWA) Installability & Offline Caching
-const CACHE_NAME = 'music-pwa-v1';
+// Service Worker for Progressive Web App (PWA) Installability & Safe Caching
+const CACHE_NAME = 'music-pwa-v2';
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/music.png',
   '/pink_image.png',
@@ -22,30 +20,59 @@ self.addEventListener('activate', (e) => {
       return Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
-  // Let audio streaming and backend API requests bypass the service worker cache
-  if (e.request.url.includes('/api/') || e.request.url.includes('/songs/') || e.request.method !== 'GET') {
+  const url = new URL(e.request.url);
+
+  // Never intercept non-GET, API, audio streaming, uploads, or sw.js itself
+  if (
+    e.request.method !== 'GET' ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/songs/') ||
+    url.pathname.startsWith('/uploads/') ||
+    url.pathname === '/sw.js'
+  ) {
     return;
   }
 
+  // Network-First for HTML navigations so new Vercel deploys NEVER white-screen
+  const isNavigation =
+    e.request.mode === 'navigate' ||
+    (e.request.headers.get('accept') || '').includes('text/html');
+
+  if (isNavigation) {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' })
+        .then((networkResponse) => {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          return networkResponse;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
+
+  // For hashed JS/CSS bundles in /assets/, always go straight to network
+  if (url.pathname.startsWith('/assets/')) {
+    return;
+  }
+
+  // Stale-while-revalidate for static images/manifest
   e.respondWith(
     caches.match(e.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(e.request).then((networkResponse) => {
-        return networkResponse;
-      }).catch(() => {
-        // Fallback for HTML navigations
-        if (e.request.headers.get('accept')?.includes('text/html')) {
-          return caches.match('/');
+      const fetchPromise = fetch(e.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.ok) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
         }
-      });
+        return networkResponse;
+      }).catch(() => cachedResponse);
+
+      return cachedResponse || fetchPromise;
     })
   );
 });

@@ -214,10 +214,7 @@ export default function App() {
       const mergedCached = applyStoredOverrides(validCached, null, user?.id);
       setTracks(mergedCached);
       saveTracksToIndexedDB(mergedCached);
-      if (!currentTrack && mergedCached.length > 0) {
-        setCurrentTrack(mergedCached[0]);
-        setQueue(mergedCached.slice(1));
-      } else if (mergedCached.length === 0) {
+      if (mergedCached.length === 0) {
         setCurrentTrack(null);
         setQueue([]);
       }
@@ -265,10 +262,7 @@ export default function App() {
           const finalTracks = applyStoredOverrides(mergedList, null, user?.id);
           saveTracksToIndexedDB(finalTracks);
 
-          if (!currentTrack && finalTracks.length > 0) {
-            setCurrentTrack(finalTracks[0]);
-            setQueue(finalTracks.slice(1));
-          } else if (finalTracks.length === 0) {
+          if (finalTracks.length === 0) {
             setCurrentTrack(null);
             setQueue([]);
           }
@@ -680,6 +674,8 @@ export default function App() {
     }
 
     setCurrentTrack(track);
+    setCurrentTime(0);
+    setDuration(track.duration || 0);
 
     // 1. Android / Windows System Notification Shade & Lock-Screen MediaSession Controls
     if ('mediaSession' in navigator) {
@@ -960,9 +956,6 @@ export default function App() {
         setTracks(merged);
         setIsLocalStorageSource(true);
         if (data.folder) setCurrentFolder(data.folder);
-        if (!currentTrack) {
-          setCurrentTrack(merged[0]);
-        }
         showAppToast(`Library synced: ${merged.length} songs available`);
         return { ...data, tracks: merged };
       }
@@ -1008,9 +1001,6 @@ export default function App() {
       const merged = applyStoredOverrides(data.tracks);
       setTracks(merged);
       setIsLocalStorageSource(true);
-      if (!currentTrack && merged.length > 0) {
-        setCurrentTrack(merged[0]);
-      }
       showAppToast(`Uploaded ${files.length} audio files`);
     }
     return data;
@@ -1038,9 +1028,6 @@ export default function App() {
     const merged = applyStoredOverrides([...newLocalTracks, ...tracks]);
     setTracks(merged);
     setIsLocalStorageSource(true);
-    if (!currentTrack && newLocalTracks.length > 0) {
-      handlePlayTrack(newLocalTracks[0]);
-    }
     showAppToast(`Loaded ${newLocalTracks.length} device tracks`);
   };
 
@@ -1479,13 +1466,18 @@ export default function App() {
     );
   };
 
+  // Always keep active track metadata & liked status synced with the library list
+  const activeTrack = currentTrack
+    ? (tracks.find(t => t.id === currentTrack.id) || currentTrack)
+    : null;
+
   const renderModals = () => (
     <>
       {/* Full-Screen / Centered Now Playing Screen */}
       <NowPlayingScreen
         isOpen={isNowPlayingOpen}
         onClose={() => closeLayer('now-playing')}
-        currentTrack={currentTrack}
+        currentTrack={activeTrack}
         isPlaying={isPlaying}
         onTogglePlay={handleTogglePlay}
         onPrev={() => handlePrevTrack()}
@@ -1493,7 +1485,7 @@ export default function App() {
         currentTime={currentTime}
         duration={duration}
         onSeek={handleSeek}
-        isLiked={currentTrack ? tracks.find(t => t.id === currentTrack.id)?.isLiked : false}
+        isLiked={Boolean(activeTrack?.isLiked)}
         onToggleLike={handleToggleLike}
         onEditSong={handleOpenEditSong}
         onOpenCreatePlaylist={handleOpenCreatePlaylist}
@@ -1514,9 +1506,6 @@ export default function App() {
         onTracksImported={(imported) => {
           setTracks(imported);
           setIsLocalStorageSource(true);
-          if (!currentTrack && imported.length > 0) {
-            handlePlayTrack(imported[0]);
-          }
         }}
         onBackendRescan={handleRescanLocalFolder}
       />
@@ -1935,7 +1924,7 @@ export default function App() {
 
           {/* Desktop Fixed Bottom Player */}
           <Player
-            currentTrack={currentTrack}
+            currentTrack={activeTrack}
             isPlaying={isPlaying}
             onTogglePlay={handleTogglePlay}
             onPrev={handlePrevTrack}
@@ -1951,7 +1940,7 @@ export default function App() {
             onToggleShuffle={handleToggleShuffle}
             repeatMode={repeatMode}
             onToggleRepeat={handleToggleRepeat}
-            isLiked={currentTrack ? tracks.find(t => t.id === currentTrack.id)?.isLiked : false}
+            isLiked={Boolean(activeTrack?.isLiked)}
             onToggleLike={handleToggleLike}
             onOpenEqualizer={handleOpenEqualizer}
             onOpenNowPlaying={handleOpenNowPlaying}
@@ -2013,7 +2002,7 @@ export default function App() {
             {/* Sticky Mini Player */}
             <div style={{ maxWidth: '480px', width: '100%', margin: '0 auto' }}>
               <MiniPlayer
-                currentTrack={currentTrack}
+                currentTrack={activeTrack}
                 isPlaying={isPlaying}
                 onTogglePlay={handleTogglePlay}
                 onPrev={() => handlePrevTrack()}
@@ -2022,7 +2011,7 @@ export default function App() {
                 currentTime={currentTime}
                 duration={duration}
                 onSeek={handleSeek}
-                isLiked={currentTrack ? tracks.find(t => t.id === currentTrack.id)?.isLiked : false}
+                isLiked={Boolean(activeTrack?.isLiked)}
                 onToggleLike={handleToggleLike}
               />
             </div>

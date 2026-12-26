@@ -11,7 +11,6 @@ export function MusicNoteLogo({ size = 48, className = "", style = {} }) {
         width: `${size}px`,
         height: `${size}px`,
         objectFit: 'contain',
-        mixBlendMode: 'multiply',
         display: 'block',
         userSelect: 'none',
         pointerEvents: 'none',

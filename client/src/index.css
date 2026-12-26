@@ -149,11 +149,11 @@ input[type="range"]:hover::-webkit-slider-thumb {
   justify-content: center;
 }
 
-/* Image buttons with multiply blend mode (removes white background) */
+/* Image buttons (icons now have true transparent backgrounds) */
 .blend-multiply,
 .blend-multiply img,
 button.blend-multiply {
-  mix-blend-mode: multiply !important;
+  mix-blend-mode: normal !important;
   background-color: transparent !important;
 }
 
@@ -173,7 +173,6 @@ button.blend-multiply {
 }
 
 .img-btn img {
-  mix-blend-mode: multiply;
   object-fit: contain;
   display: block;
 }
@@ -219,7 +218,7 @@ button.blend-multiply {
   inset: 0;
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(6px);
-  z-index: 100;
+  z-index: 2000;
   display: flex;
   align-items: center;
   justify-content: center;

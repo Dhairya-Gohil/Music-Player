@@ -176,7 +176,7 @@ export default function NowPlayingScreen({
       )}
 
       {/* Top Header: Left Pink Arrow (Screenshot 4, multiply blend), Center "NOW PLAYING", Right 3-dots */}
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 20 }}>
         <button
           onClick={onClose}
           className="blend-multiply"
@@ -399,7 +399,13 @@ export default function NowPlayingScreen({
                 <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <ListPlus size={17} color="#111827" /> Add to existing playlist
                 </span>
-                <span style={{ fontSize: '12px', color: 'var(--text-dim)' }}>›</span>
+                <span style={{
+                  fontSize: '12px',
+                  color: 'var(--text-dim)',
+                  display: 'inline-block',
+                  transform: playlistSubmenuOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.15s ease'
+                }}>›</span>
               </button>
 
               {/* Submenu for playlists */}
@@ -410,7 +416,9 @@ export default function NowPlayingScreen({
                   padding: '6px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '2px'
+                  gap: '2px',
+                  maxHeight: '160px',
+                  overflowY: 'auto'
                 }}>
                   {playlists.length === 0 ? (
                     <span style={{ fontSize: '12px', color: 'var(--text-dim)', padding: '6px' }}>No playlists</span>
