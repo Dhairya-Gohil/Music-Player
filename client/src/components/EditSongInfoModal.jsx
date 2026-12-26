@@ -5,31 +5,26 @@ import { ArrowBackIcon } from './PlayerIcons';
 const DEFAULT_COVER = '/pink_image.png';
 
 export default function EditSongInfoModal({ isOpen, onClose, track, onSaveTrack }) {
-  const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [album, setAlbum] = useState('');
   const [coverUrl, setCoverUrl] = useState(DEFAULT_COVER);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  // Field edit states: can only edit when pencil is clicked
-  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  // Field edit states: can only edit Artist and Album when pencil is clicked (Song name is fixed)
   const [isEditingArtist, setIsEditingArtist] = useState(false);
   const [isEditingAlbum, setIsEditingAlbum] = useState(false);
 
   const fileInputRef = useRef(null);
-  const songInputRef = useRef(null);
   const artistInputRef = useRef(null);
   const albumInputRef = useRef(null);
 
   useEffect(() => {
     if (track) {
-      setTitle(track.title || '');
       setArtist(track.artist || '');
       setAlbum(track.album || '');
       const initialCover = track.coverUrl && track.coverUrl !== '/pink_music.png' ? track.coverUrl : DEFAULT_COVER;
       setCoverUrl(initialCover);
-      setIsEditingTitle(false);
       setIsEditingArtist(false);
       setIsEditingAlbum(false);
     }
@@ -78,7 +73,7 @@ export default function EditSongInfoModal({ isOpen, onClose, track, onSaveTrack 
       const finalCover = coverUrl.trim() || DEFAULT_COVER;
       const updated = {
         ...track,
-        title: title.trim() || track.title,
+        title: track.title,
         artist: artist.trim() || track.artist,
         album: album.trim() || track.album,
         coverUrl: finalCover,
@@ -245,7 +240,7 @@ export default function EditSongInfoModal({ isOpen, onClose, track, onSaveTrack 
 
         {/* White Rounded Card with 3 Fields */}
         <div className="app-card" style={{ padding: '4px 18px' }}>
-          {/* Song Row */}
+          {/* Song Row (Fixed / Read-only) */}
           <div 
             style={{
               display: 'flex',
@@ -255,62 +250,22 @@ export default function EditSongInfoModal({ isOpen, onClose, track, onSaveTrack 
               borderBottom: '1px solid #f0edf0'
             }}
           >
-            <div style={{ flex: 1, paddingRight: '12px' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>
                 Song
               </span>
-              <input 
-                ref={songInputRef}
-                type="text"
-                value={title}
-                readOnly={!isEditingTitle}
-                onChange={(e) => setTitle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') setIsEditingTitle(false);
-                }}
-                placeholder="Song title"
+              <div
                 style={{
-                  width: '100%',
-                  border: 'none',
-                  borderBottom: isEditingTitle ? '2px solid var(--accent-pink, #e0246a)' : '2px solid transparent',
-                  background: isEditingTitle ? '#faf8f5' : 'transparent',
-                  outline: 'none',
                   fontSize: '16px',
                   fontWeight: '600',
                   color: 'var(--text-main)',
-                  padding: isEditingTitle ? '4px 6px' : '0',
-                  borderRadius: '4px',
-                  cursor: isEditingTitle ? 'text' : 'default',
-                  transition: 'all 0.15s ease'
+                  wordBreak: 'break-word',
+                  lineHeight: 1.35
                 }}
-              />
+              >
+                {track.title}
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (!isEditingTitle) {
-                  setIsEditingTitle(true);
-                  setTimeout(() => songInputRef.current?.focus(), 50);
-                } else {
-                  setIsEditingTitle(false);
-                }
-              }}
-              title={isEditingTitle ? "Done editing song title" : "Click pencil to edit song title"}
-              style={{
-                background: isEditingTitle ? '#fdeef1' : 'none',
-                border: 'none',
-                padding: '8px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '50%',
-                color: isEditingTitle ? 'var(--accent-pink, #e0246a)' : 'var(--text-muted)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              {isEditingTitle ? <Check size={18} /> : <Edit2 size={18} />}
-            </button>
           </div>
 
           {/* Artist Row - Only editable when clicking pencil icon */}

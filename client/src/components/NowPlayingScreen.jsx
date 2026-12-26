@@ -25,6 +25,92 @@ function formatTime(secs) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
+function MarqueeText({ text, style = {}, as: Tag = 'div', gap = 48 }) {
+  const containerRef = useRef(null);
+  const measureRef = useRef(null);
+  const [overflow, setOverflow] = useState({ isOverflowing: false, duration: 10 });
+
+  useEffect(() => {
+    const checkOverflow = () => {
+      const container = containerRef.current;
+      const measure = measureRef.current;
+      if (!container || !measure) return;
+      const textWidth = measure.scrollWidth;
+      const containerWidth = container.clientWidth;
+      if (textWidth > containerWidth + 2) {
+        const distance = textWidth + gap;
+        const duration = Math.max(8, Math.round((distance / 36) * 10) / 10);
+        setOverflow({ isOverflowing: true, duration });
+      } else {
+        setOverflow({ isOverflowing: false, duration: 10 });
+      }
+    };
+
+    checkOverflow();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(checkOverflow) : null;
+    if (ro && containerRef.current) ro.observe(containerRef.current);
+    window.addEventListener('resize', checkOverflow);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', checkOverflow);
+    };
+  }, [text, gap]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`np-marquee-wrap ${overflow.isOverflowing ? 'is-scrolling' : ''}`}
+    >
+      {/* Hidden measurement copy */}
+      <Tag
+        ref={measureRef}
+        aria-hidden="true"
+        style={{
+          ...style,
+          position: 'absolute',
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap',
+          margin: 0,
+          padding: 0
+        }}
+      >
+        {text}
+      </Tag>
+
+      <div
+        key={text}
+        className={`np-marquee-track ${overflow.isOverflowing ? 'is-scrolling' : ''}`}
+        style={overflow.isOverflowing ? { '--marquee-duration': `${overflow.duration}s` } : undefined}
+      >
+        <Tag
+          style={{
+            ...style,
+            whiteSpace: 'nowrap',
+            margin: 0,
+            paddingRight: overflow.isOverflowing ? `${gap}px` : 0
+          }}
+        >
+          {text}
+        </Tag>
+        {overflow.isOverflowing && (
+          <Tag
+            aria-hidden="true"
+            style={{
+              ...style,
+              whiteSpace: 'nowrap',
+              margin: 0,
+              paddingRight: `${gap}px`
+            }}
+          >
+            {text}
+          </Tag>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function NowPlayingScreen({
   isOpen,
   onClose,
@@ -525,28 +611,27 @@ export default function NowPlayingScreen({
           maxWidth: '360px',
           padding: '0 4px'
         }}>
-          <div style={{ overflow: 'hidden', flex: 1 }}>
-            <h2 style={{
-              fontSize: '22px',
-              fontWeight: '800',
-              color: 'var(--text-main)',
-              margin: '0 0 4px 0',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
-              {currentTrack.title}
-            </h2>
-            <p style={{
-              fontSize: '15px',
-              color: 'var(--text-muted)',
-              margin: 0,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
-              {currentTrack.artist}
-            </p>
+          <div style={{ overflow: 'hidden', flex: 1, minWidth: 0, paddingRight: '10px' }}>
+            <MarqueeText
+              as="h2"
+              text={currentTrack.title}
+              style={{
+                fontSize: '22px',
+                fontWeight: '800',
+                color: 'var(--text-main)',
+                lineHeight: 1.25
+              }}
+            />
+            <div style={{ height: '4px' }} />
+            <MarqueeText
+              as="p"
+              text={currentTrack.artist}
+              style={{
+                fontSize: '15px',
+                color: 'var(--text-muted)',
+                lineHeight: 1.3
+              }}
+            />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
