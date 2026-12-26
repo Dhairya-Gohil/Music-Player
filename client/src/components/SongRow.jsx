@@ -28,9 +28,11 @@ export default function SongRow({
     };
     if (menuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, [menuOpen]);
 
@@ -56,7 +58,8 @@ export default function SongRow({
         border: isCurrent ? '1.5px solid #f472b6' : '1px solid #f1f5f9',
         boxShadow: isCurrent ? '0 4px 16px rgba(244, 114, 182, 0.12)' : '0 2px 6px rgba(0, 0, 0, 0.02)',
         transition: 'all 0.15s ease',
-        position: 'relative'
+        position: 'relative',
+        zIndex: menuOpen ? 50 : 1
       }}
       onMouseEnter={(e) => {
         if (!isCurrent) e.currentTarget.style.backgroundColor = '#f8fafc';
@@ -231,13 +234,15 @@ export default function SongRow({
             position: 'absolute',
             top: '100%',
             right: 0,
-            width: '190px',
+            marginTop: '4px',
+            width: '210px',
+            maxWidth: 'calc(100vw - 32px)',
             backgroundColor: '#ffffff',
             border: '1px solid var(--border-light)',
             borderRadius: '16px',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.12)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.16)',
             padding: '8px',
-            zIndex: 60,
+            zIndex: 100,
             display: 'flex',
             flexDirection: 'column',
             gap: '4px'
@@ -372,27 +377,30 @@ export default function SongRow({
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <Plus size={15} color="#10b981" /> Add to playlist
                 </span>
-                <span style={{ fontSize: '11px', color: 'var(--text-dim)' }}>›</span>
+                <span style={{
+                  fontSize: '12px',
+                  color: 'var(--text-dim)',
+                  display: 'inline-block',
+                  transform: playlistSubmenuOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.15s ease'
+                }}>›</span>
               </button>
 
               {playlistSubmenuOpen && (
                 <div style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: '100%',
-                  width: '170px',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid var(--border-light)',
-                  borderRadius: '12px',
-                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
-                  padding: '6px',
-                  zIndex: 70,
+                  marginTop: '4px',
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #f1f5f9',
+                  borderRadius: '10px',
+                  padding: '4px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '2px'
+                  gap: '2px',
+                  maxHeight: '160px',
+                  overflowY: 'auto'
                 }}>
                   {playlists.length === 0 ? (
-                    <span style={{ fontSize: '11px', color: 'var(--text-dim)', padding: '6px' }}>No playlists</span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-dim)', padding: '6px 8px' }}>No playlists yet</span>
                   ) : (
                     playlists.map(pl => (
                       <button
@@ -403,20 +411,21 @@ export default function SongRow({
                           setPlaylistSubmenuOpen(false);
                         }}
                         style={{
-                          padding: '6px 10px',
+                          padding: '8px 10px',
                           background: 'none',
                           border: 'none',
                           color: 'var(--text-main)',
-                          fontSize: '12px',
+                          fontSize: '12.5px',
                           fontWeight: '500',
                           cursor: 'pointer',
-                          borderRadius: '6px',
+                          borderRadius: '7px',
                           textAlign: 'left',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis'
+                          textOverflow: 'ellipsis',
+                          width: '100%'
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#faf8f5'}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       >
                         {pl.name}
