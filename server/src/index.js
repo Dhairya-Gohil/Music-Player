@@ -15,33 +15,49 @@ const {
   findUserByEmail,
   createPasswordResetToken,
   resetPasswordWithToken,
-  updateUser 
+  updateUser,
+  isFirebaseConfigured
 } = require('./userManager');
 const { authenticate, optionalAuth } = require('./authMiddleware');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-// Local songs directory in d:\Music\songs
-const defaultSongsDir = path.resolve(__dirname, '..', '..', 'songs');
-if (!fs.existsSync(defaultSongsDir)) {
-  fs.mkdirSync(defaultSongsDir, { recursive: true });
+// Local songs directory (use /tmp on read-only serverless filesystems)
+const defaultSongsDir = isServerless
+  ? '/tmp/songs'
+  : path.resolve(__dirname, '..', '..', 'songs');
+try {
+  if (!fs.existsSync(defaultSongsDir)) {
+    fs.mkdirSync(defaultSongsDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn("Songs directory init notice:", err.message);
 }
 
-// Auto-discover and watch MP3 and M4A files from user's computer
-try {
-  scanDirectory(defaultSongsDir).then(() => {
-    console.log(`🎵 Pre-cached ${trackPathMap.size} tracks from ${defaultSongsDir}`);
-  }).catch(() => {});
-  setupAutoWatchers(defaultSongsDir);
-} catch (err) {
-  console.warn("Auto-discovery startup notice:", err.message);
+// Auto-discover and watch MP3 and M4A files from user's computer (local mode only)
+if (!isServerless) {
+  try {
+    scanDirectory(defaultSongsDir).then(() => {
+      console.log(`🎵 Pre-cached ${trackPathMap.size} tracks from ${defaultSongsDir}`);
+    }).catch(() => {});
+    setupAutoWatchers(defaultSongsDir);
+  } catch (err) {
+    console.warn("Auto-discovery startup notice:", err.message);
+  }
 }
 
 // Uploads directory
-const uploadsDir = path.join(__dirname, '..', 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+const uploadsDir = isServerless
+  ? '/tmp/uploads'
+  : path.join(__dirname, '..', 'uploads');
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn("Uploads directory init notice:", err.message);
 }
 
 // Enable CORS and body parsing (limit 50mb for base64 images if sent via json)
@@ -185,6 +201,7 @@ app.get('/', (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'ok', 
+    dbMode: isFirebaseConfigured() ? 'firebase' : 'json',
     songsDir: defaultSongsDir,
     timestamp: new Date().toISOString() 
   });

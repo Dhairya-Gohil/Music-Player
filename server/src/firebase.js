@@ -49,7 +49,11 @@ function isPlaceholder(val) {
 function getServiceAccountCredential() {
   if (process.env.FIREBASE_SERVICE_ACCOUNT && !process.env.FIREBASE_SERVICE_ACCOUNT.includes('...')) {
     try {
-      return JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+      const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+      if (parsed.private_key && typeof parsed.private_key === 'string') {
+        parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
+      }
+      return parsed;
     } catch (err) {
       console.error('Invalid FIREBASE_SERVICE_ACCOUNT JSON:', err.message);
     }
