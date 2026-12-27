@@ -1,14 +1,22 @@
 import React from 'react';
 import { ArtistFolderIcon } from './MusicIcons';
 
-// Helper to extract individual artists from comma-separated artist strings
+const DEFAULT_ARTIST_NAMES = new Set([
+  'unknown artist',
+  'unknown',
+  'local artist',
+  'various artists',
+  'none',
+  'n/a'
+]);
+
+// Helper to extract real individual artists from comma-separated artist strings
 function extractArtists(artistStr) {
-  if (!artistStr || typeof artistStr !== 'string') return ['Unknown artist'];
-  const list = artistStr
+  if (!artistStr || typeof artistStr !== 'string') return [];
+  return artistStr
     .split(/[,;]+/)
     .map(name => name.trim())
-    .filter(name => name.length > 0);
-  return list.length > 0 ? list : ['Unknown artist'];
+    .filter(name => name.length > 0 && !DEFAULT_ARTIST_NAMES.has(name.toLowerCase()));
 }
 
 export default function ArtistsTab({ tracks, onSelectArtist }) {
@@ -51,6 +59,20 @@ export default function ArtistsTab({ tracks, onSelectArtist }) {
       </div>
 
       {/* Grid of Artists */}
+      {artists.length === 0 ? (
+        <div style={{
+          textAlign: 'center',
+          padding: '40px 20px',
+          color: 'var(--text-muted)',
+          fontSize: '14px',
+          lineHeight: 1.5,
+          backgroundColor: '#faf8f5',
+          borderRadius: '20px',
+          border: '1px dashed rgba(0, 0, 0, 0.08)'
+        }}>
+          No artists yet. Edit a song&apos;s artist name to create an artist folder.
+        </div>
+      ) : (
       <div className="responsive-music-grid">
         {artists.map(artist => (
           <div
@@ -99,8 +121,7 @@ export default function ArtistsTab({ tracks, onSelectArtist }) {
                   width: '40%',
                   height: '40%',
                   objectFit: 'contain',
-                  display: 'block',
-                  mixBlendMode: 'multiply'
+                  display: 'block'
                 }}
               />
             </div>
@@ -136,6 +157,7 @@ export default function ArtistsTab({ tracks, onSelectArtist }) {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

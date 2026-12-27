@@ -708,16 +708,24 @@ export default function App() {
       }
     }
 
-    // 2. Browser Push/System Notification
+    // 2. System Notification via Service Worker (tapping focuses the installed app, not a browser tab)
     if ('Notification' in window && Notification.permission === 'granted') {
-      try {
-        new Notification(track.title, {
-          body: `${track.artist} • ${track.album || 'Music'}`,
-          icon: track.coverUrl || '/music.png',
-          tag: 'white-devils-now-playing',
-          silent: true
-        });
-      } catch (notifErr) { }
+      const notifOptions = {
+        body: `${track.artist} • ${track.album || 'Music'}`,
+        icon: track.coverUrl || '/music.png',
+        tag: 'music-now-playing',
+        silent: true,
+        data: { url: '/' }
+      };
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready
+          .then((reg) => reg.showNotification(track.title, notifOptions))
+          .catch(() => {
+            try { new Notification(track.title, notifOptions); } catch (e) {}
+          });
+      } else {
+        try { new Notification(track.title, notifOptions); } catch (e) {}
+      }
     }
 
     if (audioRef.current) {

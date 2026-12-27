@@ -3,8 +3,12 @@
   "short_name": "Music",
   "description": "Private Multi-User Music Player & Local Audio Hub",
   "start_url": "/",
+  "scope": "/",
   "id": "/",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "orientation": "portrait",

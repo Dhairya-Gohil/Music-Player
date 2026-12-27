@@ -28,10 +28,21 @@ export default function PermissionModal({
         if (perm === 'granted') {
           setNotificationGranted(true);
           try {
-            new Notification("MUSIC", {
+            const opts = {
               body: "Notifications enabled! You will now see playback updates in your status bar.",
-              icon: "/favicon.ico"
-            });
+              icon: "/music.png",
+              tag: "music-enabled",
+              data: { url: "/" }
+            };
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.ready
+                .then((reg) => reg.showNotification("MUSIC", opts))
+                .catch(() => {
+                  try { new Notification("MUSIC", opts); } catch (e) {}
+                });
+            } else {
+              new Notification("MUSIC", opts);
+            }
           } catch (e) {}
           return true;
         }

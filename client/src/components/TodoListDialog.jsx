@@ -17,65 +17,104 @@ export default function TodoListDialog({ isOpen, onClose, todos, onAddTodo, onTo
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div 
+      <div
         style={{
-          width: '90%',
-          maxWidth: '460px',
-          padding: '24px',
+          width: '100%',
+          maxWidth: '420px',
+          padding: '20px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '18px',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.15)',
+          gap: '16px',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.16)',
           backgroundColor: '#ffffff',
-          borderRadius: '24px'
+          borderRadius: '24px',
+          boxSizing: 'border-box',
+          overflow: 'hidden'
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(0, 0, 0, 0.06)', paddingBottom: '14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+            paddingBottom: '14px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
             <div style={{
-              width: '38px',
-              height: '38px',
+              width: '40px',
+              height: '40px',
               borderRadius: '12px',
               backgroundColor: 'var(--bg-pink-card)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center'
+              justifyContent: 'center',
+              flexShrink: 0
             }}>
               <ListTodo size={20} color="var(--accent-pink)" />
             </div>
-            <div>
-              <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>Song Goals & Tasks</h3>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
+            <div style={{ minWidth: 0 }}>
+              <h3 style={{
+                fontSize: '17px',
+                fontWeight: '800',
+                color: 'var(--text-main)',
+                margin: 0,
+                lineHeight: 1.25,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                Song Goals & Tasks
+              </h3>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
                 {completedCount} of {todos.length} completed
               </p>
             </div>
           </div>
-          <button 
+          <button
             onClick={onClose}
+            aria-label="Close"
             style={{
-              background: 'none',
+              background: '#f8fafc',
               border: 'none',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
               cursor: 'pointer',
               color: 'var(--text-muted)',
-              padding: '6px'
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
             }}
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        {/* Input field */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '8px' }}>
-          <input 
+        {/* Input row (constrained cleanly inside modal width) */}
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            width: '100%'
+          }}
+        >
+          <input
             type="text"
-            placeholder="Add a new song goal, practice target, or task..."
+            placeholder="Add a song goal or task..."
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             style={{
               flex: 1,
-              padding: '12px 16px',
+              minWidth: 0,
+              padding: '11px 14px',
               borderRadius: '14px',
               border: '1.5px solid var(--border-search)',
               backgroundColor: '#faf8f5',
@@ -87,7 +126,16 @@ export default function TodoListDialog({ isOpen, onClose, todos, onAddTodo, onTo
           <button
             type="submit"
             className="btn-red-action"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '5px',
+              padding: '11px 16px',
+              borderRadius: '14px',
+              whiteSpace: 'nowrap',
+              flexShrink: 0
+            }}
           >
             <Plus size={16} /> Add
           </button>
@@ -99,44 +147,59 @@ export default function TodoListDialog({ isOpen, onClose, todos, onAddTodo, onTo
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: '8px',
-          paddingRight: '4px'
+          gap: '8px'
         }}>
           {todos.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '30px 10px', color: 'var(--text-muted)', fontSize: '13px' }}>
-              No song goals yet. Add one above to keep track of your listening and music goals!
+            <div style={{
+              textAlign: 'center',
+              padding: '28px 16px',
+              color: 'var(--text-muted)',
+              fontSize: '13.5px',
+              lineHeight: 1.5,
+              backgroundColor: '#faf8f5',
+              borderRadius: '14px',
+              border: '1px dashed rgba(0, 0, 0, 0.08)'
+            }}>
+              No tasks yet. Add your first song goal above.
             </div>
           ) : (
             todos.map(todo => (
-              <div 
+              <div
                 key={todo.id}
                 style={{
                   display: 'flex',
-                  alignItems: 'center',
+                  alignItems: 'flex-start',
                   justifyContent: 'space-between',
+                  gap: '10px',
                   padding: '12px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: todo.completed ? '#f7f6f4' : '#faf8f5',
-                  border: '1px solid rgba(0, 0, 0, 0.04)',
+                  borderRadius: '14px',
+                  backgroundColor: todo.completed ? '#f8fafc' : '#faf8f5',
+                  border: '1px solid rgba(0, 0, 0, 0.05)',
                   transition: 'all 0.15s ease'
                 }}
               >
-                <div 
+                <div
                   onClick={() => onToggleTodo(todo.id)}
-                  style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', flex: 1, minWidth: 0 }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '10px',
+                    cursor: 'pointer',
+                    flex: 1,
+                    minWidth: 0
+                  }}
                 >
                   {todo.completed ? (
-                    <CheckSquare size={18} color="var(--accent-pink)" style={{ flexShrink: 0 }} />
+                    <CheckSquare size={18} color="var(--accent-pink)" style={{ flexShrink: 0, marginTop: '2px' }} />
                   ) : (
-                    <Square size={18} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+                    <Square size={18} color="var(--text-muted)" style={{ flexShrink: 0, marginTop: '2px' }} />
                   )}
                   <span style={{
                     fontSize: '14px',
+                    lineHeight: 1.4,
                     color: todo.completed ? 'var(--text-muted)' : 'var(--text-main)',
                     textDecoration: todo.completed ? 'line-through' : 'none',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
+                    wordBreak: 'break-word'
                   }}>
                     {todo.text}
                   </span>
@@ -150,9 +213,11 @@ export default function TodoListDialog({ isOpen, onClose, todos, onAddTodo, onTo
                     border: 'none',
                     cursor: 'pointer',
                     color: 'var(--text-dim)',
-                    padding: '4px',
+                    padding: '2px',
                     display: 'flex',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    flexShrink: 0,
+                    marginTop: '1px'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = '#ef4444'}
                   onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-dim)'}

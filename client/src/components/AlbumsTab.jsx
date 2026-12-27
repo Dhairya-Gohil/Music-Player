@@ -1,23 +1,36 @@
 import React from 'react';
 import { AlbumFolderIcon } from './MusicIcons';
 
+const DEFAULT_ALBUM_NAMES = new Set([
+  'music',
+  'my music',
+  'local music',
+  'unknown album',
+  'unknown',
+  'single / unknown album',
+  'none',
+  'n/a'
+]);
+
 export default function AlbumsTab({ tracks, onSelectAlbum }) {
-  // Aggregate unique albums
+  // Aggregate unique custom albums (skip default/placeholder names)
   const albumMap = {};
 
   tracks.forEach(t => {
-    const albumName = t.album || 'Single / Unknown Album';
-    if (!albumMap[albumName]) {
-      albumMap[albumName] = {
-        name: albumName,
+    const rawAlbum = typeof t.album === 'string' ? t.album.trim() : '';
+    if (!rawAlbum || DEFAULT_ALBUM_NAMES.has(rawAlbum.toLowerCase())) return;
+
+    if (!albumMap[rawAlbum]) {
+      albumMap[rawAlbum] = {
+        name: rawAlbum,
         artist: t.artist,
         count: 0,
         coverUrl: t.coverUrl,
         tracks: []
       };
     }
-    albumMap[albumName].count += 1;
-    albumMap[albumName].tracks.push(t);
+    albumMap[rawAlbum].count += 1;
+    albumMap[rawAlbum].tracks.push(t);
   });
 
   const albums = Object.values(albumMap).sort((a, b) => a.name.localeCompare(b.name));
@@ -30,11 +43,25 @@ export default function AlbumsTab({ tracks, onSelectAlbum }) {
           Albums
         </h1>
         <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>
-          {albums.length} albums
+          {albums.length} {albums.length === 1 ? 'album' : 'albums'}
         </p>
       </div>
 
       {/* Grid of Albums */}
+      {albums.length === 0 ? (
+        <div style={{
+          textAlign: 'center',
+          padding: '40px 20px',
+          color: 'var(--text-muted)',
+          fontSize: '14px',
+          lineHeight: 1.5,
+          backgroundColor: '#faf8f5',
+          borderRadius: '20px',
+          border: '1px dashed rgba(0, 0, 0, 0.08)'
+        }}>
+          No albums yet. Edit a song&apos;s album name to create an album folder.
+        </div>
+      ) : (
       <div className="responsive-music-grid">
         {albums.map(album => (
           <div
@@ -84,8 +111,7 @@ export default function AlbumsTab({ tracks, onSelectAlbum }) {
                   width: '40%',
                   height: '40%',
                   objectFit: 'contain',
-                  display: 'block',
-                  mixBlendMode: 'multiply'
+                  display: 'block'
                 }}
               />
             </div>
@@ -121,6 +147,7 @@ export default function AlbumsTab({ tracks, onSelectAlbum }) {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }

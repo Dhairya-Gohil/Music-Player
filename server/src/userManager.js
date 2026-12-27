@@ -22,10 +22,7 @@ function getDefaultUserPlaylists() {
 }
 
 function getDefaultUserTodos() {
-  return [
-    { id: `todo-${Date.now()}-1`, text: "Explore local tracks and create playlists", completed: false },
-    { id: `todo-${Date.now()}-2`, text: "Like favorite songs to build quick collection", completed: false }
-  ];
+  return [];
 }
 
 // ---------------------------------------------------------------------------

@@ -148,9 +148,7 @@ export async function registerAccount({ username, email, password, name }) {
     createdAt: new Date().toISOString(),
     likedTrackIds: [],
     playlists: [],
-    todos: [
-      { id: `todo_${Date.now()}_1`, text: "Explore local tracks and create playlists", completed: false }
-    ],
+    todos: [],
     trackOverrides: {}
   };
 

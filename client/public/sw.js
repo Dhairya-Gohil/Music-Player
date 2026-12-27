@@ -1,5 +1,5 @@
 // Service Worker for Progressive Web App (PWA) Installability & Safe Caching
-const CACHE_NAME = 'music-pwa-v2';
+const CACHE_NAME = 'music-pwa-v3';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/music.png',
@@ -73,6 +73,27 @@ self.addEventListener('fetch', (e) => {
       }).catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
+    })
+  );
+});
+
+// Focus the installed PWA window when a notification is tapped (instead of opening a browser tab)
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const targetUrl = (e.notification.data && e.notification.data.url) || '/';
+
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      // Prefer focusing an already-open app window on this origin
+      for (const client of clientList) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      // Otherwise open the installed app start URL
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
     })
   );
 });
