@@ -526,22 +526,21 @@ export default function AuthModal({
               <button
                 type="button"
                 onClick={handleInstallApp}
-                disabled={installed}
                 style={{
                   padding: '7px 14px',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: installed ? '#e2e8f0' : 'var(--accent-red, #cc3344)',
-                  color: installed ? '#94a3b8' : '#ffffff',
+                  backgroundColor: 'var(--accent-red, #cc3344)',
+                  color: '#ffffff',
                   fontSize: '11.5px',
                   fontWeight: '700',
-                  cursor: installed ? 'default' : 'pointer',
+                  cursor: 'pointer',
                   flexShrink: 0,
-                  boxShadow: installed ? 'none' : '0 2px 8px rgba(204, 51, 68, 0.25)',
+                  boxShadow: '0 2px 8px rgba(204, 51, 68, 0.25)',
                   transition: 'all 0.15s ease'
                 }}
               >
-                {installed ? 'Installed ✓' : 'Install'}
+                {installed ? 'Reinstall' : 'Install'}
               </button>
             </div>
 

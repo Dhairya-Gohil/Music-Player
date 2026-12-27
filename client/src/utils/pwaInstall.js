@@ -14,8 +14,14 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     notifyListeners();
-    console.log('White Devils Music was successfully installed as an app');
+    console.log('Music was successfully installed as an app');
   });
+
+  // Update immediately if display mode changes (e.g. uninstalled/reopened in browser)
+  const standaloneMq = window.matchMedia?.('(display-mode: standalone)');
+  if (standaloneMq?.addEventListener) {
+    standaloneMq.addEventListener('change', () => notifyListeners());
+  }
 }
 
 function notifyListeners() {
@@ -75,6 +81,6 @@ export async function promptPWAInstall() {
   return {
     success: false,
     manual: true,
-    message: "To install: click the Install icon (⊕) in your browser address bar or menu."
+    message: "To install or reinstall: tap your browser menu (⋮) and choose 'Install app' or 'Add to Home screen'."
   };
 }
