@@ -515,7 +515,7 @@ export default function AuthModal({
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <h4 style={{ fontSize: '13px', fontWeight: '700', color: '#0f172a', margin: '0 0 2px 0' }}>
-                    {installed ? 'Install Web-App' : 'Install / Download App'}
+                    {installed ? 'Install Web-App' : 'Install Web-App'}
                   </h4>
                   <p style={{ fontSize: '11px', color: '#64748b', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {installed ? 'Running standalone on your device' : 'Add to home screen & use as standalone app'}
