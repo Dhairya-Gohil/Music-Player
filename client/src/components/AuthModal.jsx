@@ -487,7 +487,7 @@ export default function AuthModal({
               🔒 <strong>Private Mode Active:</strong> Your playlists, liked songs, to-dos, and custom metadata are strictly personal and never visible to other users.
             </div>
 
-            {/* Install / Download Web App as Native Standalone App */}
+            {/* Install /  App as Native Standalone App */}
             <div style={{
               padding: '12px 14px',
               backgroundColor: '#f8fafc',
@@ -515,7 +515,7 @@ export default function AuthModal({
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <h4 style={{ fontSize: '13px', fontWeight: '700', color: '#0f172a', margin: '0 0 2px 0' }}>
-                    {installed ? 'Install / Download Web-App' : 'Install / Download App'}
+                    {installed ? 'Install Web-App' : 'Install / Download App'}
                   </h4>
                   <p style={{ fontSize: '11px', color: '#64748b', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {installed ? 'Running standalone on your device' : 'Add to home screen & use as standalone app'}
