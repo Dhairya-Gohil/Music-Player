@@ -27,6 +27,7 @@ export default function EditSongInfoModal({ isOpen, onClose, track, onSaveTrack 
       setCoverUrl(initialCover);
       setIsEditingArtist(false);
       setIsEditingAlbum(false);
+      setIsSaving(false);
     }
   }, [track, isOpen]);
 

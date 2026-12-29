@@ -1075,22 +1075,25 @@ export default function App() {
       }));
     }
 
-    showAppToast("Song details saved");
-
-    // 6. Send to backend server
-    try {
-      await authFetch(`/api/tracks/${updatedTrack.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...updatedTrack,
-          originalTitle: songToEdit?.title || updatedTrack.title,
-          relPath: updatedTrack.relPath || songToEdit?.relPath
-        })
+    // 6. Sync to backend server in the background so the Save button never gets stuck
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    authFetch(`/api/tracks/${updatedTrack.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller?.signal,
+      body: JSON.stringify({
+        ...updatedTrack,
+        originalTitle: songToEdit?.title || updatedTrack.title,
+        relPath: updatedTrack.relPath || songToEdit?.relPath
+      })
+    })
+      .catch((err) => {
+        console.warn("Error updating track on server:", err);
+      })
+      .finally(() => {
+        if (timeoutId) clearTimeout(timeoutId);
       });
-    } catch (err) {
-      console.warn("Error updating track on server:", err);
-    }
   };
 
   // Playlist actions: Create, Edit, Delete
