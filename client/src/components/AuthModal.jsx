@@ -18,16 +18,16 @@ import {
   Download,
   Smartphone
 } from 'lucide-react';
-import { 
-  registerAccount, 
-  loginAccount, 
-  requestPasswordResetCode, 
-  resetPasswordWithCode 
+import {
+  registerAccount,
+  loginAccount,
+  requestPasswordResetCode,
+  resetPasswordWithCode
 } from '../utils/auth';
-import { 
-  promptPWAInstall, 
-  isAppInstalled, 
-  subscribePWA 
+import {
+  promptPWAInstall,
+  isAppInstalled,
+  subscribePWA
 } from '../utils/pwaInstall';
 
 export default function AuthModal({
@@ -540,7 +540,7 @@ export default function AuthModal({
                   transition: 'all 0.15s ease'
                 }}
               >
-                {installed ? 'Reinstall' : 'Install'}
+                {installed ? 'Install' : 'Install'}
               </button>
             </div>
 
