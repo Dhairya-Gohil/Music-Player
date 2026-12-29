@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Music,
@@ -16,6 +16,11 @@ import {
 
 export default function AboutModal({ isOpen, onClose }) {
   const [copiedField, setCopiedField] = useState(null);
+  const [avatarError, setAvatarError] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) setAvatarError(false);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -124,10 +129,10 @@ export default function AboutModal({ isOpen, onClose }) {
           position: 'relative'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            {/* Avatar Badge */}
+            {/* Developer Avatar (uses client/public/WD_Elite.png, falls back to W) */}
             <div style={{
-              width: '52px',
-              height: '52px',
+              width: '56px',
+              height: '56px',
               borderRadius: '16px',
               background: 'linear-gradient(135deg, #e0246a, #cc3344)',
               color: '#ffffff',
@@ -140,7 +145,22 @@ export default function AboutModal({ isOpen, onClose }) {
               position: 'relative',
               flexShrink: 0
             }}>
-              W
+              {!avatarError ? (
+                <img
+                  src="/WD_Elite.png"
+                  alt={developerInfo.name}
+                  onError={() => setAvatarError(true)}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: '16px',
+                    display: 'block'
+                  }}
+                />
+              ) : (
+                'W'
+              )}
               <span style={{
                 position: 'absolute',
                 bottom: '-2px',
