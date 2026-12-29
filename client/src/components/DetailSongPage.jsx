@@ -128,43 +128,72 @@ export default function DetailSongPage({
         )}
       </div>
 
-      {/* Hero Header */}
+      {/* Hero Header (fixed minHeight, vertically centered for all sections) */}
       <div className="app-card" style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '20px',
-        padding: '20px'
+        gap: '18px',
+        padding: '20px',
+        minHeight: '150px',
+        boxSizing: 'border-box'
       }}>
         {/* Cover Tile */}
         <div className="pink-tile" style={{
           width: '90px',
           height: '90px',
-          borderRadius: type === 'Artist' ? '50%' : '20px',
+          borderRadius: '20px',
+          backgroundColor: '#FFF0F2',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           overflow: 'hidden',
           flexShrink: 0
         }}>
           {coverUrl ? (
-            <img 
-              src={coverUrl} 
+            <img
+              src={coverUrl}
               alt={title}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               onError={(e) => {
                 e.target.src = '/pink_image.png';
               }}
             />
-          ) : type === 'Playlist' ? (
-            <PlaylistFolderIcon size={48} />
-          ) : (
-            <img 
-              src="/pink_image.png" 
-              alt={title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          )}
+          ) : (() => {
+            const isLikedView = type === 'Playlist' && title === 'Liked Songs';
+            const iconSrc = isLikedView
+              ? '/liked.png'
+              : type === 'Playlist'
+                ? '/playlists.png'
+                : type === 'Artist'
+                  ? '/artists.png'
+                  : type === 'Album'
+                    ? '/albums.png'
+                    : '/pink_image.png';
+            const isPlaceholderTile = iconSrc === '/pink_image.png';
+            return (
+              <img
+                src={iconSrc}
+                alt={title}
+                style={{
+                  width: isPlaceholderTile ? '100%' : '48%',
+                  height: isPlaceholderTile ? '100%' : '48%',
+                  objectFit: isPlaceholderTile ? 'cover' : 'contain',
+                  display: 'block'
+                }}
+              />
+            );
+          })()}
         </div>
 
         {/* Info */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1, minWidth: 0 }}>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: '4px',
+          flex: 1,
+          minWidth: 0
+        }}>
           <span style={{
             fontSize: '11px',
             fontWeight: '800',
@@ -175,17 +204,23 @@ export default function DetailSongPage({
             {type}
           </span>
           <h2 style={{
-            fontSize: '24px',
+            fontSize: (title || '').length > 28 ? '18px' : (title || '').length > 18 ? '20px' : '22px',
             fontWeight: '800',
+            lineHeight: 1.2,
             margin: 0,
             color: 'var(--text-main)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis'
+            wordBreak: 'break-word',
+            overflowWrap: 'anywhere'
           }}>
             {title}
           </h2>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
+          <p style={{
+            fontSize: '13px',
+            color: 'var(--text-muted)',
+            margin: 0,
+            lineHeight: 1.35,
+            wordBreak: 'break-word'
+          }}>
             {subtitle ? `${subtitle} • ` : ''}{tracks.length} {tracks.length === 1 ? 'song' : 'songs'}
           </p>
 
