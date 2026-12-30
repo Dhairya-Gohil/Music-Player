@@ -3,19 +3,20 @@ import { X, Sliders, RotateCcw, Check, Info } from 'lucide-react';
 
 export const EQ_PRESETS = {
   Original: [0, 0, 0, 0, 0],
-  'Bass Boost': [6, 2, 0, 0, 0],
-  'Vocal Clarity': [-2, -1, 3, 4, 2],
-  'Electronic / EDM': [5, 2, -2, 3, 4],
-  Rock: [4, 1, 0, 3, 4],
-  Acoustic: [2, 2, 0, 3, 3],
-  Pop: [2, 1, 1, 2, 3],
-  'Classical / Orchestra': [2, 1, 0, 2, 4],
-  Jazz: [3, 2, 0, 2, 3],
-  'Hip-Hop / Rap': [5, 2, -1, 2, 3],
-  'Late Night / Soft': [2, 0, 2, 1, -2],
-  'Treble Boost': [-1, -1, 0, 3, 5],
-  'Soft / Warm': [3, 2, -1, -2, -2],
-  'Bass Reducer': [-4, -2, 0, 1, 1]
+  'Bass Boost': [7, 4, 0, -1, -2],
+  'Vocal Clarity': [-3, -2, 4, 6, 3],
+  'Electronic': [6, 3, -3, 4, 5],
+  Rock: [4, 2, -1, 5, 3],
+  Acoustic: [1, 2, 2, 4, 4],
+  Pop: [3, 1, 3, 2, 2],
+  'Classical': [1, 2, 0, 2, 5],
+  Jazz: [3, 2, 1, 1, 2],
+  'Hip-Hop': [7, 4, -2, 2, 3],
+  'Late Night': [2, 1, 3, 1, -4],
+  'Treble Boost': [-3, -2, 0, 4, 7],
+  'Warm': [4, 3, 1, -3, -4],
+  'Bass Reducer': [-6, -4, -1, 2, 2],
+  'Super Bass': [10, 7, 3, -4, -5]
 };
 
 export const FREQ_LABELS = ['60Hz', '250Hz', '1kHz', '4kHz', '12kHz'];
@@ -65,6 +66,17 @@ export default function EqualizerModal({
   const trackAreaRef = useRef(null);
   const [boardWidth, setBoardWidth] = useState(460);
   const [showInfo, setShowInfo] = useState(false);
+  const [activeBand, setActiveBand] = useState(null);
+
+  const updateGainFromPointer = (idx, clientY, targetEl) => {
+    const rect = (trackAreaRef.current || targetEl)?.getBoundingClientRect();
+    if (!rect || rect.height === 0) return;
+    const relY = clientY - rect.top;
+    const clampedY = Math.max(MID_Y - HALF_RANGE, Math.min(MID_Y + HALF_RANGE, relY));
+    const rawGain = ((MID_Y - clampedY) / HALF_RANGE) * 12;
+    const nextGain = Math.round(Math.max(-12, Math.min(12, rawGain)));
+    if (onChangeGain) onChangeGain(idx, nextGain);
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -129,10 +141,10 @@ export default function EqualizerModal({
           maxWidth: '560px',
           backgroundColor: '#ffffff',
           borderRadius: '24px',
-          padding: '24px',
+          padding: '20px 16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '20px',
+          gap: '18px',
           boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05)',
           border: '1px solid #f1f5f9',
           animation: 'slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -166,7 +178,7 @@ export default function EqualizerModal({
                 Audio Studio Equalizer
               </h3>
               <p style={{ fontSize: '12px', color: '#64748b', margin: '2px 0 0 0', fontWeight: '500' }}>
-                14-Band Precision Frequency Control
+                15-Band Precision Frequency Control
               </p>
             </div>
           </div>
@@ -341,12 +353,14 @@ export default function EqualizerModal({
               </div>
 
               <div style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '8px',
-                maxHeight: '116px',
-                overflowY: 'auto',
-                paddingRight: '2px'
+                display: 'grid',
+                gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                gap: '5px',
+                width: '100%',
+                padding: '5px',
+                borderRadius: '14px',
+                backgroundColor: '#f1f5f9',
+                border: '1px solid rgba(15, 23, 42, 0.04)'
               }}>
                 {Object.keys(EQ_PRESETS).map(name => {
                   const active = currentPreset === name;
@@ -354,28 +368,55 @@ export default function EqualizerModal({
                     <button
                       key={name}
                       onClick={() => onSelectPreset(name)}
+                      title={name}
                       style={{
-                        padding: '7px 14px',
-                        borderRadius: '9999px',
-                        border: active ? '1.5px solid #e0246a' : '1px solid #e2e8f0',
-                        fontSize: '12.5px',
+                        width: '100%',
+                        height: '40px',
+                        padding: '3px 2px',
+                        borderRadius: '10px',
+                        border: active
+                          ? '1px solid rgba(255, 255, 255, 0.28)'
+                          : '1px solid rgba(15, 23, 42, 0.05)',
+                        fontSize: 'clamp(9.2px, 2.45vw, 11px)',
                         fontWeight: active ? '700' : '600',
+                        lineHeight: 1.15,
+                        letterSpacing: '-0.02em',
                         cursor: 'pointer',
-                        background: active ? 'linear-gradient(135deg, #e0246a, #cc3344)' : '#ffffff',
+                        background: active
+                          ? 'linear-gradient(135deg, #fb7185 0%, #f43f5e 45%, #db2777 100%)'
+                          : '#ffffff',
                         color: active ? '#ffffff' : '#334155',
-                        boxShadow: active ? '0 3px 10px rgba(224, 36, 106, 0.25)' : '0 1px 2px rgba(0, 0, 0, 0.03)',
-                        transition: 'all 0.15s ease'
+                        boxShadow: active
+                          ? '0 6px 14px -3px rgba(244, 63, 94, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35)'
+                          : '0 1px 3px rgba(15, 23, 42, 0.05)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        textAlign: 'center',
+                        whiteSpace: 'normal',
+                        wordBreak: 'normal',
+                        overflowWrap: 'normal',
+                        hyphens: 'none',
+                        overflow: 'hidden',
+                        transform: active ? 'translateY(-1px)' : 'none',
+                        transition: 'all 0.18s cubic-bezier(0.22, 1, 0.36, 1)'
                       }}
                       onMouseEnter={(e) => {
                         if (!active) {
-                          e.currentTarget.style.backgroundColor = '#f8fafc';
-                          e.currentTarget.style.borderColor = '#cbd5e1';
+                          e.currentTarget.style.background = '#fff1f2';
+                          e.currentTarget.style.color = '#e11d48';
+                          e.currentTarget.style.borderColor = 'rgba(244, 63, 94, 0.22)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                          e.currentTarget.style.boxShadow = '0 4px 10px -2px rgba(244, 63, 94, 0.18)';
                         }
                       }}
                       onMouseLeave={(e) => {
                         if (!active) {
-                          e.currentTarget.style.backgroundColor = '#ffffff';
-                          e.currentTarget.style.borderColor = '#e2e8f0';
+                          e.currentTarget.style.background = '#ffffff';
+                          e.currentTarget.style.color = '#334155';
+                          e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.05)';
+                          e.currentTarget.style.transform = 'none';
+                          e.currentTarget.style.boxShadow = '0 1px 3px rgba(15, 23, 42, 0.05)';
                         }
                       }}
                     >
@@ -536,57 +577,80 @@ export default function EqualizerModal({
                       position: 'absolute',
                       left: `${((idx + 0.5) / FREQ_LABELS.length) * 100}%`,
                       top: `${pt.y}px`,
-                      transform: 'translate(-50%, -50%)',
-                      width: '15px',
-                      height: '15px',
+                      transform: activeBand === idx ? 'translate(-50%, -50%) scale(1.22)' : 'translate(-50%, -50%)',
+                      width: '16px',
+                      height: '16px',
                       borderRadius: '50%',
                       backgroundColor: '#e11d48',
                       border: '2.5px solid #ffffff',
-                      boxShadow: '0 2px 6px rgba(15, 23, 42, 0.22)',
+                      boxShadow: activeBand === idx
+                        ? '0 0 0 5px rgba(225, 29, 72, 0.16), 0 2px 8px rgba(15, 23, 42, 0.24)'
+                        : '0 2px 6px rgba(15, 23, 42, 0.22)',
+                      transition: activeBand === idx ? 'none' : 'transform 0.12s ease, box-shadow 0.12s ease',
                       pointerEvents: 'none',
                       zIndex: 3
                     }}
                   />
                 ))}
 
-                {/* Invisible Native Range Sliders (full touch/mouse/keyboard drag support) */}
+                {/* Direct Pointer-Capture Vertical Drag Columns (zero overlap on mobile & desktop) */}
                 <div style={{
                   position: 'absolute',
                   inset: 0,
                   display: 'grid',
                   gridTemplateColumns: 'repeat(5, 1fr)',
-                  zIndex: 4
+                  zIndex: 4,
+                  touchAction: 'none'
                 }}>
                   {FREQ_LABELS.map((label, idx) => {
                     const gain = eqGains[idx] || 0;
                     return (
                       <div
                         key={`input-${label}`}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          height: '100%'
+                        role="slider"
+                        tabIndex={0}
+                        aria-label={`${label} frequency gain`}
+                        aria-valuemin={-12}
+                        aria-valuemax={12}
+                        aria-valuenow={gain}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setActiveBand(idx);
+                          try {
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                          } catch (_) { }
+                          updateGainFromPointer(idx, e.clientY, e.currentTarget);
                         }}
-                      >
-                        <input
-                          type="range"
-                          min="-12"
-                          max="12"
-                          step="1"
-                          value={gain}
-                          onChange={(e) => onChangeGain(idx, parseFloat(e.target.value))}
-                          aria-label={`${label} frequency gain`}
-                          style={{
-                            transform: 'rotate(-90deg)',
-                            width: `${HALF_RANGE * 2 + 16}px`,
-                            height: '44px',
-                            opacity: 0,
-                            cursor: 'pointer',
-                            margin: 0
-                          }}
-                        />
-                      </div>
+                        onPointerMove={(e) => {
+                          if (activeBand !== idx) return;
+                          e.preventDefault();
+                          updateGainFromPointer(idx, e.clientY, e.currentTarget);
+                        }}
+                        onPointerUp={(e) => {
+                          if (activeBand === idx) setActiveBand(null);
+                          try {
+                            e.currentTarget.releasePointerCapture(e.pointerId);
+                          } catch (_) { }
+                        }}
+                        onPointerCancel={() => setActiveBand(null)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            onChangeGain?.(idx, Math.min(12, gain + 1));
+                          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            onChangeGain?.(idx, Math.max(-12, gain - 1));
+                          }
+                        }}
+                        style={{
+                          height: '100%',
+                          width: '100%',
+                          cursor: 'ns-resize',
+                          touchAction: 'none',
+                          outline: 'none'
+                        }}
+                      />
                     );
                   })}
                 </div>
